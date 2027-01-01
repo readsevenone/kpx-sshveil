@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4.svg)
 ![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391FE.svg)
-![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange.svg)
+[![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-green.svg)](CHANGELOG.md)
 
 [Quick start](#quick-start) · [Usage](#usage) · [Security model](#security-model) · [FAQ](#faq) · [Changelog](CHANGELOG.md)
 
