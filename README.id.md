@@ -9,7 +9,7 @@
 [![Lisensi: MIT](https://img.shields.io/badge/lisensi-MIT-3ddc91?style=flat-square&labelColor=0b241c)](LICENSE)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-3ddc91?style=flat-square&labelColor=0b241c)
 ![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-3ddc91?style=flat-square&labelColor=0b241c)
-[![Versi: 0.1.0](https://img.shields.io/badge/versi-0.1.0-3ddc91?style=flat-square&labelColor=0b241c)](CHANGELOG.md)
+[![Versi: 0.1.1](https://img.shields.io/badge/versi-0.1.1-3ddc91?style=flat-square&labelColor=0b241c)](CHANGELOG.md)
 
 [Mulai cepat](#mulai-cepat) · [Panduan pengguna](docs/user-guide.id.md) · [Penggunaan](#penggunaan) · [Model keamanan](#model-keamanan) · [Tanya jawab](#tanya-jawab) · [Changelog](CHANGELOG.md)
 
