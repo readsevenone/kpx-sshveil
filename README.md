@@ -1,17 +1,17 @@
 <div align="center">
 
-# kpx-sshveil
+<img src="docs/images/logo.png" alt="kpx-sshveil" width="440">
 
 **SSH access for AI agents, powered by KeePassXC. Your passwords stay hidden.**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4.svg)
-![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391FE.svg)
-[![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-green.svg)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-3ddc91?style=flat-square&labelColor=0b241c)](LICENSE)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows-3ddc91?style=flat-square&labelColor=0b241c)
+![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-3ddc91?style=flat-square&labelColor=0b241c)
+[![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-3ddc91?style=flat-square&labelColor=0b241c)](CHANGELOG.md)
 
 [Quick start](#quick-start) · [Usage](#usage) · [Security model](#security-model) · [FAQ](#faq) · [Changelog](CHANGELOG.md)
 
-<img src="docs/images/unlock.png" alt="Unlock window listing two KeePassXC vaults and their status" width="480">
+<img src="docs/images/hero.png" alt="Banner: the agent sends a command to ssh-bridge, which gets the password from KeePassXC, runs the command on the server over OpenSSH, and returns only the output" width="100%">
 
 </div>
 
@@ -31,22 +31,21 @@ AI coding agents are good at operating servers, but handing them an SSH password
 
 ## How it works
 
-```mermaid
-sequenceDiagram
-    actor Owner
-    participant Agent as AI agent
-    participant Veil as kpx-sshveil
-    participant KP as KeePassXC database
-    participant Server as SSH server
+The agent only talks to `ssh-bridge.cmd`. The tool reads the password from the active vault, hands it to OpenSSH, and redacts known passwords before returning the output.
 
-    Owner->>Veil: unlock.cmd + Master Password
-    Agent->>Veil: run Homelab1:web-server "uptime"
-    Veil->>KP: Read credential
-    KP-->>Veil: Password
-    Veil->>Server: SSH login and command
-    Server-->>Veil: Output
-    Veil-->>Agent: Output with known passwords redacted
-```
+<img src="docs/diagrams/architecture.svg" alt="Architecture: the agent sends commands to ssh-bridge.cmd, which checks the session, gets the password through keepassxc-cli, and runs the command with OpenSSH" width="100%">
+
+### Running a command
+
+<img src="docs/diagrams/run-sequence.svg" alt="Sequence: the owner unlocks a vault, then the agent runs a command and receives redacted output" width="100%">
+
+### Checks and `sudo` approval
+
+Every command passes the session and target checks. The first `sudo` on each host also needs your approval.
+
+<img src="docs/diagrams/sudo-approval.svg" alt="Workflow: session check, target check, sudo approval, second session check, then the SSH command. A failed check stops the command" width="100%">
+
+For the interactive versions, clone the project and open the `.html` files in `docs\diagrams` with a browser. Select **Live** to play the animation.
 
 ## Requirements
 
@@ -62,7 +61,7 @@ sequenceDiagram
 **1. Get the project**
 
 ```powershell
-git clone <repository-url> kpx-sshveil
+git clone https://github.com/readsevenone/kpx-sshveil.git
 ```
 
 **2. Add a database**
@@ -173,6 +172,7 @@ kpx-sshveil\
 ├── lib\                  PowerShell engine
 ├── vault\                Your .kdbx files (ignored by Git)
 ├── docs\images\          Documentation images
+├── docs\diagrams\        Diagrams: SVG, interactive HTML, and JSON source
 ├── AGENT.md              Rules for AI agents
 ├── config.example.json   Configuration template
 ├── ssh-bridge.cmd        Command-line entry point for agents

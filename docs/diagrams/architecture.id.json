@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arsitektur kpx-sshveil",
+    "locale": "id",
+    "output": "docs/diagrams/architecture.id.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/readsevenone/kpx-sshveil",
+      "revision": "8719fa4b45527cb3a9307468362513d3d39b860a"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Jendela pemilik"
+        },
+        "backend": {
+          "label": "Program"
+        },
+        "database": {
+          "label": "Data lokal"
+        },
+        "security": {
+          "label": "Pembantu password"
+        },
+        "external": {
+          "label": "Orang, agent, atau server"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "owner",
+      "type": "external",
+      "icon": "person",
+      "label": "Pemilik",
+      "sublabel": "Tahu Master Password",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "agent",
+      "type": "external",
+      "icon": "bot",
+      "label": "AI agent",
+      "sublabel": "Tidak melihat password",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "icon": "doc",
+      "label": "Log audit",
+      "sublabel": "Perintah dan hasilnya",
+      "row": 2,
+      "col": 0,
+      "sources": [
+        {
+          "path": "lib/core.ps1",
+          "line": 383,
+          "end_line": 394
+        }
+      ]
+    },
+    {
+      "id": "unlock",
+      "type": "frontend",
+      "icon": "lock",
+      "label": "unlock.cmd, lock.cmd",
+      "sublabel": "Mulai atau akhiri sesi",
+      "row": 0,
+      "col": 1,
+      "sources": [
+        {
+          "path": "lib/session-unlock.ps1",
+          "line": 123,
+          "end_line": 181
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "backend",
+      "icon": "terminal",
+      "label": "ssh-bridge.cmd",
+      "sublabel": "Memeriksa dan menyensor",
+      "row": 1,
+      "col": 1,
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 118,
+          "end_line": 349
+        }
+      ]
+    },
+    {
+      "id": "askpass",
+      "type": "security",
+      "icon": "key",
+      "label": "ssh-askpass",
+      "sublabel": "Kunci password sekali pakai",
+      "row": 2,
+      "col": 1,
+      "sources": [
+        {
+          "path": "lib/ssh-askpass.ps1",
+          "line": 1,
+          "end_line": 28
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "database",
+      "icon": "clock",
+      "label": "Sesi",
+      "sublabel": "Terenkripsi DPAPI, 8 jam",
+      "row": 0,
+      "col": 2,
+      "sources": [
+        {
+          "path": "lib/core.ps1",
+          "line": 224,
+          "end_line": 260
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "icon": "search",
+      "label": "keepassxc-cli",
+      "sublabel": "Membaca isi vault",
+      "row": 1,
+      "col": 2,
+      "sources": [
+        {
+          "path": "lib/core.ps1",
+          "line": 123,
+          "end_line": 156
+        }
+      ]
+    },
+    {
+      "id": "ssh",
+      "type": "backend",
+      "icon": "gateway",
+      "label": "OpenSSH",
+      "sublabel": "ssh.exe",
+      "row": 2,
+      "col": 2,
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 272,
+          "end_line": 302
+        }
+      ]
+    },
+    {
+      "id": "vault",
+      "type": "database",
+      "icon": "database",
+      "label": "Vault KeePassXC",
+      "sublabel": "vault\\*.kdbx",
+      "row": 1,
+      "col": 3,
+      "sources": [
+        {
+          "path": "lib/core.ps1",
+          "line": 158,
+          "end_line": 161
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "external",
+      "icon": "server",
+      "label": "Server SSH",
+      "sublabel": "Login dengan password",
+      "row": 2,
+      "col": 3
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "kpx-sshveil",
+      "wraps": [
+        "unlock",
+        "bridge",
+        "askpass"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "owner",
+      "to": "unlock",
+      "label": "Buka atau kunci"
+    },
+    {
+      "id": "c2",
+      "from": "unlock",
+      "to": "session",
+      "label": "Simpan atau hapus",
+      "citations": [
+        {
+          "path": "lib/core.ps1",
+          "line": 184,
+          "end_line": 190
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "from": "unlock",
+      "to": "cli",
+      "label": "Cek password",
+      "citations": [
+        {
+          "path": "lib/core.ps1",
+          "line": 185,
+          "end_line": 186
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "from": "agent",
+      "to": "bridge",
+      "label": "Kirim perintah",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c5",
+      "from": "bridge",
+      "to": "agent",
+      "label": "Output tersensor",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 325,
+          "end_line": 339
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "from": "bridge",
+      "to": "session",
+      "label": "Cek sesi",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 118,
+          "end_line": 123
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "from": "bridge",
+      "to": "cli",
+      "label": "Ambil password",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 195,
+          "end_line": 199
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "from": "cli",
+      "to": "vault",
+      "label": "Buka",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c9",
+      "from": "bridge",
+      "to": "ssh",
+      "label": "Mulai SSH",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 287,
+          "end_line": 308
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "from": "ssh",
+      "to": "askpass",
+      "label": "Minta password",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 298,
+          "end_line": 302
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "from": "ssh",
+      "to": "server",
+      "label": "Login, jalankan",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c12",
+      "from": "bridge",
+      "to": "audit",
+      "label": "Catat",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 330,
+          "end_line": 330
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Yang bisa dilihat agent",
+      "items": [
+        "Nama host, alamat, port, dan username.",
+        "Output perintah. Hanya password SSH yang dipakai dan Master Password yang disensor."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Batasan",
+      "items": [
+        "Hanya satu vault yang aktif.",
+        "Ini bukan sandbox terhadap malware yang berjalan sebagai pengguna Windows Anda."
+      ]
+    }
+  ]
+}

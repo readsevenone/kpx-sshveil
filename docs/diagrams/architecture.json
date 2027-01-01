@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "kpx-sshveil architecture",
+    "locale": "en",
+    "output": "docs/diagrams/architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/readsevenone/kpx-sshveil",
+      "revision": "8719fa4b45527cb3a9307468362513d3d39b860a"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Owner window"
+        },
+        "backend": {
+          "label": "Program"
+        },
+        "database": {
+          "label": "Local data"
+        },
+        "security": {
+          "label": "Password helper"
+        },
+        "external": {
+          "label": "Person, agent, or server"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "owner",
+      "type": "external",
+      "icon": "person",
+      "label": "Owner",
+      "sublabel": "Knows the Master Password",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "agent",
+      "type": "external",
+      "icon": "bot",
+      "label": "AI agent",
+      "sublabel": "Never sees passwords",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "icon": "doc",
+      "label": "Audit log",
+      "sublabel": "Commands and results",
+      "row": 2,
+      "col": 0,
+      "sources": [
+        {
+          "path": "lib/core.ps1",
+          "line": 383,
+          "end_line": 394
+        }
+      ]
+    },
+    {
+      "id": "unlock",
+      "type": "frontend",
+      "icon": "lock",
+      "label": "unlock.cmd, lock.cmd",
+      "sublabel": "Start or end a session",
+      "row": 0,
+      "col": 1,
+      "sources": [
+        {
+          "path": "lib/session-unlock.ps1",
+          "line": 123,
+          "end_line": 181
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "backend",
+      "icon": "terminal",
+      "label": "ssh-bridge.cmd",
+      "sublabel": "Checks and redacts",
+      "row": 1,
+      "col": 1,
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 118,
+          "end_line": 349
+        }
+      ]
+    },
+    {
+      "id": "askpass",
+      "type": "security",
+      "icon": "key",
+      "label": "ssh-askpass",
+      "sublabel": "One-time password key",
+      "row": 2,
+      "col": 1,
+      "sources": [
+        {
+          "path": "lib/ssh-askpass.ps1",
+          "line": 1,
+          "end_line": 28
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "database",
+      "icon": "clock",
+      "label": "Session",
+      "sublabel": "DPAPI encrypted, 8 hours",
+      "row": 0,
+      "col": 2,
+      "sources": [
+        {
+          "path": "lib/core.ps1",
+          "line": 224,
+          "end_line": 260
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "icon": "search",
+      "label": "keepassxc-cli",
+      "sublabel": "Reads vault entries",
+      "row": 1,
+      "col": 2,
+      "sources": [
+        {
+          "path": "lib/core.ps1",
+          "line": 123,
+          "end_line": 156
+        }
+      ]
+    },
+    {
+      "id": "ssh",
+      "type": "backend",
+      "icon": "gateway",
+      "label": "OpenSSH",
+      "sublabel": "ssh.exe",
+      "row": 2,
+      "col": 2,
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 272,
+          "end_line": 302
+        }
+      ]
+    },
+    {
+      "id": "vault",
+      "type": "database",
+      "icon": "database",
+      "label": "KeePassXC vaults",
+      "sublabel": "vault\\*.kdbx",
+      "row": 1,
+      "col": 3,
+      "sources": [
+        {
+          "path": "lib/core.ps1",
+          "line": 158,
+          "end_line": 161
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "external",
+      "icon": "server",
+      "label": "SSH server",
+      "sublabel": "Password login",
+      "row": 2,
+      "col": 3
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "kpx-sshveil",
+      "wraps": [
+        "unlock",
+        "bridge",
+        "askpass"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "owner",
+      "to": "unlock",
+      "label": "Unlock or lock"
+    },
+    {
+      "id": "c2",
+      "from": "unlock",
+      "to": "session",
+      "label": "Save or clear",
+      "citations": [
+        {
+          "path": "lib/core.ps1",
+          "line": 184,
+          "end_line": 190
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "from": "unlock",
+      "to": "cli",
+      "label": "Verify password",
+      "citations": [
+        {
+          "path": "lib/core.ps1",
+          "line": 185,
+          "end_line": 186
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "from": "agent",
+      "to": "bridge",
+      "label": "Send command",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c5",
+      "from": "bridge",
+      "to": "agent",
+      "label": "Redacted output",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 325,
+          "end_line": 339
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "from": "bridge",
+      "to": "session",
+      "label": "Check session",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 118,
+          "end_line": 123
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "from": "bridge",
+      "to": "cli",
+      "label": "Get password",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 195,
+          "end_line": 199
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "from": "cli",
+      "to": "vault",
+      "label": "Open",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c9",
+      "from": "bridge",
+      "to": "ssh",
+      "label": "Start SSH",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 287,
+          "end_line": 308
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "from": "ssh",
+      "to": "askpass",
+      "label": "Ask password",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 298,
+          "end_line": 302
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "from": "ssh",
+      "to": "server",
+      "label": "Log in, run",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c12",
+      "from": "bridge",
+      "to": "audit",
+      "label": "Record",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 330,
+          "end_line": 330
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What the agent can see",
+      "items": [
+        "Host names, addresses, ports, and usernames.",
+        "Command output. Only the current SSH password and Master Password are redacted."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Limits",
+      "items": [
+        "One vault is active at a time.",
+        "This is not a sandbox against malware running as your Windows user."
+      ]
+    }
+  ]
+}

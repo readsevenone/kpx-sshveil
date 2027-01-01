@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Animated architecture, command sequence, and `sudo` approval diagrams in the README (`docs/diagrams`). They stay still when the system is set to reduce motion.
+- New logo and banner at the top of the README, replacing the unlock window screenshot.
+
 ### Fixed
 
 - `ssh-bridge.cmd` now returns its intended exit codes: `2` for a locked session or an invalid target, and `3` for denied `sudo`. These cases returned `1` before.

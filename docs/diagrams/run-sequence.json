@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "How a command runs",
+    "locale": "en",
+    "output": "docs/diagrams/run-sequence.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/readsevenone/kpx-sshveil",
+      "revision": "8719fa4b45527cb3a9307468362513d3d39b860a"
+    }
+  },
+  "participants": [
+    {
+      "id": "owner",
+      "type": "external",
+      "label": "Owner",
+      "sublabel": "at the desktop"
+    },
+    {
+      "id": "agent",
+      "type": "external",
+      "label": "AI agent",
+      "sublabel": "no passwords"
+    },
+    {
+      "id": "veil",
+      "type": "backend",
+      "label": "kpx-sshveil",
+      "sublabel": "checks and redacts",
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 118,
+          "end_line": 349
+        }
+      ]
+    },
+    {
+      "id": "kp",
+      "type": "database",
+      "label": "KeePassXC",
+      "sublabel": "keepassxc-cli",
+      "sources": [
+        {
+          "path": "lib/core.ps1",
+          "line": 123,
+          "end_line": 156
+        }
+      ]
+    },
+    {
+      "id": "ssh",
+      "type": "backend",
+      "label": "OpenSSH",
+      "sublabel": "ssh.exe + askpass",
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 272,
+          "end_line": 302
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "external",
+      "label": "SSH server",
+      "sublabel": "web-server"
+    }
+  ],
+  "segments": [
+    {
+      "from": 155,
+      "to": 258,
+      "label": "1. Owner unlocks"
+    },
+    {
+      "from": 270,
+      "to": 596,
+      "label": "2. Agent runs a command"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "owner",
+      "to": "veil",
+      "y": 182,
+      "label": "unlock.cmd + Master Password",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m2",
+      "from": "veil",
+      "to": "kp",
+      "y": 210,
+      "label": "Verify password",
+      "citations": [
+        {
+          "path": "lib/core.ps1",
+          "line": 185,
+          "end_line": 186
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "from": "kp",
+      "to": "veil",
+      "y": 238,
+      "label": "Accepted",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "agent",
+      "to": "veil",
+      "y": 300,
+      "label": "run Homelab1:web-server",
+      "variant": "emphasis",
+      "note": "Locked or expired: stops here",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 118,
+          "end_line": 123
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "from": "veil",
+      "to": "kp",
+      "y": 366,
+      "label": "Find host, get password",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 167,
+          "end_line": 199
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "from": "kp",
+      "to": "veil",
+      "y": 396,
+      "label": "Password",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "veil",
+      "to": "ssh",
+      "y": 426,
+      "label": "Start with encrypted password",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 253,
+          "end_line": 308
+        }
+      ]
+    },
+    {
+      "id": "m8",
+      "from": "ssh",
+      "to": "server",
+      "y": 456,
+      "label": "Log in, run uptime",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m9",
+      "from": "server",
+      "to": "ssh",
+      "y": 486,
+      "label": "Output",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "ssh",
+      "to": "veil",
+      "y": 516,
+      "label": "Output",
+      "variant": "return"
+    },
+    {
+      "id": "m11",
+      "from": "veil",
+      "to": "agent",
+      "y": 556,
+      "label": "Redacted output",
+      "variant": "return",
+      "citations": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 325,
+          "end_line": 340
+        }
+      ]
+    }
+  ],
+  "activations": [
+    {
+      "participant": "veil",
+      "from": 182,
+      "to": 244,
+      "type": "backend"
+    },
+    {
+      "participant": "kp",
+      "from": 210,
+      "to": 238,
+      "type": "database"
+    },
+    {
+      "participant": "veil",
+      "from": 300,
+      "to": 560,
+      "type": "backend"
+    },
+    {
+      "participant": "kp",
+      "from": 366,
+      "to": 396,
+      "type": "database"
+    },
+    {
+      "participant": "ssh",
+      "from": 426,
+      "to": 516,
+      "type": "backend"
+    },
+    {
+      "participant": "server",
+      "from": 456,
+      "to": 486,
+      "type": "external"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Good to know",
+      "items": [
+        "A wrong Master Password leaves the current session unchanged.",
+        "A command is stopped after 5 minutes.",
+        "New host keys are trusted on first connection. Changed keys are rejected."
+      ]
+    }
+  ]
+}

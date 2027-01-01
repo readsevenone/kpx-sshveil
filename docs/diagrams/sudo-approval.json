@@ -1,0 +1,334 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Checks before a command runs",
+    "locale": "en",
+    "output": "docs/diagrams/sudo-approval.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/readsevenone/kpx-sshveil",
+      "revision": "8719fa4b45527cb3a9307468362513d3d39b860a"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Owner decision"
+        },
+        "backend": {
+          "label": "kpx-sshveil step"
+        },
+        "external": {
+          "label": "AI agent"
+        },
+        "security": {
+          "label": "Nothing runs"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "agent",
+      "label": "AI agent"
+    },
+    {
+      "id": "veil",
+      "label": "kpx-sshveil"
+    },
+    {
+      "id": "owner",
+      "label": "Owner"
+    },
+    {
+      "id": "EX",
+      "label": "Stopped",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "req",
+    "sess",
+    "target",
+    "grant",
+    "prompt",
+    "again",
+    "ssh",
+    "redact",
+    "result"
+  ],
+  "nodes": [
+    {
+      "id": "req",
+      "lane": "agent",
+      "col": 0,
+      "type": "external",
+      "icon": "bot",
+      "label": "Send a command",
+      "sublabel": "run or sudo"
+    },
+    {
+      "id": "sess",
+      "lane": "veil",
+      "col": 0,
+      "type": "backend",
+      "icon": "clock",
+      "label": "Check session",
+      "sublabel": "Unlocked, not expired",
+      "sources": [
+        {
+          "path": "lib/core.ps1",
+          "line": 267,
+          "end_line": 316
+        }
+      ]
+    },
+    {
+      "id": "target",
+      "lane": "veil",
+      "col": 1,
+      "type": "backend",
+      "icon": "search",
+      "label": "Check target",
+      "sublabel": "Active vault, one host",
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 159,
+          "end_line": 186
+        }
+      ]
+    },
+    {
+      "id": "grant",
+      "lane": "veil",
+      "col": 2,
+      "type": "backend",
+      "icon": "decision",
+      "label": "Needs approval?",
+      "sublabel": "First sudo on this host",
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 201,
+          "end_line": 214
+        }
+      ]
+    },
+    {
+      "id": "prompt",
+      "lane": "owner",
+      "col": 3,
+      "type": "frontend",
+      "icon": "eye",
+      "label": "Approve sudo?",
+      "sublabel": "Desktop prompt",
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 14,
+          "end_line": 83
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "lane": "veil",
+      "col": 3,
+      "type": "backend",
+      "icon": "sync",
+      "label": "Check again",
+      "sublabel": "Same session still open",
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 222,
+          "end_line": 234
+        }
+      ]
+    },
+    {
+      "id": "ssh",
+      "lane": "veil",
+      "col": 4,
+      "type": "backend",
+      "icon": "terminal",
+      "label": "Run over SSH",
+      "sublabel": "5-minute limit",
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 304,
+          "end_line": 323
+        }
+      ]
+    },
+    {
+      "id": "redact",
+      "lane": "veil",
+      "col": 5,
+      "type": "backend",
+      "icon": "filter",
+      "label": "Redact and log",
+      "sublabel": "Known passwords",
+      "sources": [
+        {
+          "path": "lib/ssh-bridge.ps1",
+          "line": 325,
+          "end_line": 330
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "lane": "agent",
+      "col": 5,
+      "type": "external",
+      "icon": "success",
+      "label": "Get output",
+      "sublabel": "With the exit code"
+    },
+    {
+      "id": "xs",
+      "lane": "EX",
+      "col": 0,
+      "type": "security",
+      "icon": "lock",
+      "label": "Session locked",
+      "sublabel": "Run unlock.cmd"
+    },
+    {
+      "id": "xt",
+      "lane": "EX",
+      "col": 1,
+      "type": "security",
+      "icon": "stop",
+      "label": "Target rejected",
+      "sublabel": "Wrong vault or host"
+    },
+    {
+      "id": "xd",
+      "lane": "EX",
+      "col": 3,
+      "type": "security",
+      "icon": "failure",
+      "label": "Sudo denied",
+      "sublabel": "Recorded in the log"
+    },
+    {
+      "id": "xc",
+      "lane": "EX",
+      "col": 4,
+      "type": "security",
+      "icon": "failure",
+      "label": "Session changed",
+      "sublabel": "Approval discarded"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "req",
+      "to": "sess",
+      "label": "Request",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "sess",
+      "to": "target",
+      "label": "OK",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "target",
+      "to": "grant",
+      "label": "Found",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "grant",
+      "to": "prompt",
+      "label": "Yes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "prompt",
+      "to": "again",
+      "label": "Allow",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "again",
+      "to": "ssh",
+      "label": "Same",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "ssh",
+      "to": "redact",
+      "label": "Output",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e8",
+      "from": "redact",
+      "to": "result",
+      "label": "Return",
+      "variant": "emphasis"
+    },
+    {
+      "id": "b1",
+      "from": "grant",
+      "to": "ssh",
+      "label": "No: run, or approved"
+    },
+    {
+      "id": "x1",
+      "from": "sess",
+      "to": "xs",
+      "label": "Locked",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "x2",
+      "from": "target",
+      "to": "xt",
+      "label": "No match",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "x3",
+      "from": "prompt",
+      "to": "xd",
+      "label": "Deny",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "x4",
+      "from": "again",
+      "to": "xc",
+      "label": "Changed",
+      "role": "error",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "What approval covers",
+      "items": [
+        "One approval covers all later sudo commands on that host until the session ends.",
+        "run is not filtered. It can do anything the SSH user can do without sudo."
+      ]
+    }
+  ]
+}
