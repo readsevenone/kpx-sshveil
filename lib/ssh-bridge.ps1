@@ -11,6 +11,11 @@ function Show-Usage {
     Write-Output '  ssh-bridge.cmd sudo <host-name> "<remote-command>"'
 }
 
+# Write-Error would end the script here (ErrorActionPreference is Stop) and lose the exit code.
+function Write-BridgeError([string]$Message) {
+    [Console]::Error.WriteLine("ERROR: $Message")
+}
+
 function Request-SudoApproval([string]$DeviceName, [string]$EndpointDisplay, [string]$CommandText) {
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -AssemblyName System.Drawing
@@ -96,7 +101,7 @@ if ($action -in @('-h', '--help', 'help')) {
 $cfg = Get-BridgeConfig
 $cliPath = Resolve-KeepassxcCli $cfg
 if (-not $cliPath) {
-    Write-Error 'keepassxc-cli.exe not found. Ask the owner to run unlock.cmd first.'
+    Write-BridgeError 'keepassxc-cli.exe not found. Ask the owner to run unlock.cmd first.'
     exit 2
 }
 
@@ -118,7 +123,7 @@ if ($action -eq 'status') {
 try {
     $active = Get-ActiveMasterSession
 } catch {
-    Write-Error $_.Exception.Message
+    Write-BridgeError $_.Exception.Message
     exit 2
 }
 
@@ -139,20 +144,20 @@ try {
     }
 
     if ($action -notin @('run', 'sudo')) {
-        Write-Error "Unknown command '$action'. Expected: status, list, run, or sudo."
+        Write-BridgeError "Unknown command '$action'. Expected: status, list, run, or sudo."
         Show-Usage
         exit 1
     }
 
     if ($args.Count -lt 3) {
-        Write-Error "Missing arguments. Expected: ssh-bridge.cmd $action <host-name> `"<remote-command>`""
+        Write-BridgeError "Missing arguments. Expected: ssh-bridge.cmd $action <host-name> `"<remote-command>`""
         exit 1
     }
 
     $targetQuery = ([string]$args[1]).Trim()
     $remoteCmd = (($args[2..($args.Count - 1)] | ForEach-Object { [string]$_ }) -join ' ').Trim()
     if ([string]::IsNullOrWhiteSpace($remoteCmd)) {
-        Write-Error 'Remote command cannot be empty.'
+        Write-BridgeError 'Remote command cannot be empty.'
         exit 1
     }
 
@@ -160,7 +165,7 @@ try {
         $targetQuery = Resolve-TargetQuery $targetQuery $vaultName @(Get-VaultDatabases | ForEach-Object { $_.BaseName })
     } catch {
         Write-AuditLog $action.ToUpperInvariant() $targetQuery $_.Exception.Message 'ERR'
-        Write-Error $_.Exception.Message
+        Write-BridgeError $_.Exception.Message
         exit 2
     }
 
@@ -176,19 +181,19 @@ try {
 
     if ($matched.Count -eq 0) {
         Write-AuditLog $action.ToUpperInvariant() $targetQuery 'Host not found' 'ERR'
-        Write-Error "Host '$targetQuery' not found in KeePassXC. Run 'ssh-bridge.cmd list' to inspect available hosts."
+        Write-BridgeError "Host '$targetQuery' not found in KeePassXC. Run 'ssh-bridge.cmd list' to inspect available hosts."
         exit 2
     }
     if ($matched.Count -gt 1) {
         $paths = ($matched | ForEach-Object { $_.EntryPath }) -join ', '
-        Write-Error "Ambiguous host name '$targetQuery' matched multiple entries ($paths). Specify full EntryPath."
+        Write-BridgeError "Ambiguous host name '$targetQuery' matched multiple entries ($paths). Specify full EntryPath."
         exit 2
     }
 
     $device = $matched[0]
     $auditTarget = "${vaultName}:$($device.Name)"
     if ([string]::IsNullOrWhiteSpace($device.Username)) {
-        Write-Error "KeePassXC entry '$($device.Name)' has no Username configured."
+        Write-BridgeError "KeePassXC entry '$($device.Name)' has no Username configured."
         exit 2
     }
 
@@ -216,14 +221,14 @@ try {
             $allowed = Request-SudoApproval $auditTarget $epDisp $remoteCmd
             if (-not $allowed) {
                 Write-AuditLog 'SUDO_DENIED' $auditTarget $remoteCmd 'DENIED'
-                Write-Error "DENIED: Sudo request rejected by owner for '$($device.Name)'."
+                Write-BridgeError "DENIED: Sudo request rejected by owner for '$($device.Name)'."
                 exit 3
             }
             # The owner may have locked or switched vaults while the dialog was open.
             try { $now = Get-ActiveMasterSession } catch { $now = $null }
             if ($null -eq $now -or $now.Session.cipherB64 -ne $active.Session.cipherB64) {
                 Write-AuditLog 'SUDO_DENIED' $auditTarget 'Session changed during approval' 'DENIED'
-                Write-Error 'DENIED: Session was locked or switched during sudo approval.'
+                Write-BridgeError 'DENIED: Session was locked or switched during sudo approval.'
                 exit 3
             }
             $active = $now

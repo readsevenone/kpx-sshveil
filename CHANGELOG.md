@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `ssh-bridge.cmd` now returns its intended exit codes: `2` for a locked session or an invalid target, and `3` for denied `sudo`. These cases returned `1` before.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added
