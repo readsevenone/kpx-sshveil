@@ -18,7 +18,7 @@ They are documentation only. The tool itself (`lib\` and the `.cmd` files) does 
 |---|---|---|
 | [Archify](https://github.com/tt-a1i/archify) viewer and templates | Copyright (c) 2026 tt-a1i (Archify), Copyright (c) 2025 Cocoon AI | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), with earlier portions under the MIT License |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font | Copyright 2020 The JetBrains Mono Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org/) |
-| [Excalifont](https://github.com/excalidraw/excalifont) font | Copyright 2024 Excalidraw | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| [Excalifont](https://plus.excalidraw.com/excalifont) font | Copyright 2024 Excalidraw | [SIL Open Font License 1.1](https://openfontlicense.org/) |
 
 The full license texts and Archify's own notices are embedded in each of these files. Search for `archify-software-notices` or `SIL OPEN FONT LICENSE` in the file source. Keep them when you copy or change a diagram.
 
