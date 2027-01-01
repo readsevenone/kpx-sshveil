@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `THIRD_PARTY_NOTICES.md`, which lists the licenses of the components inside the diagrams.
+
 ## [0.1.1] - 2027-01-01
 
 ### Added

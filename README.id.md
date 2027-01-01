@@ -229,6 +229,8 @@ Issue dan pull request sangat diterima. Baca [CONTRIBUTING.md](CONTRIBUTING.md) 
 
 ## Lisensi
 
-Dirilis dengan [Lisensi MIT](LICENSE).
+Dirilis dengan [Lisensi MIT](LICENSE). Anda bebas memakai, mengubah, dan membagikannya, asalkan keterangan lisensinya tetap disertakan.
+
+Beberapa diagram di `docs\diagrams` memuat komponen dari Archify dan dua font yang mengikuti lisensinya masing-masing. Lihat [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 `kpx-sshveil` adalah proyek independen. Proyek ini tidak berafiliasi dengan atau didukung secara resmi oleh tim KeePassXC.

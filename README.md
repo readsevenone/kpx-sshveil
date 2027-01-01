@@ -229,6 +229,8 @@ Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) fi
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). You are free to use, change, and share it, as long as you keep the license notice.
+
+Some diagrams in `docs\diagrams` contain components from Archify and two fonts, which keep their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 `kpx-sshveil` is an independent project. It is not affiliated with or endorsed by the KeePassXC team.
