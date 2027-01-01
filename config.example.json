@@ -1,0 +1,5 @@
+{
+    "keepassxcCliPath": "auto",
+    "sessionHours": 8,
+    "sshConnectTimeoutSeconds": 10
+}

@@ -1,0 +1,8 @@
+# Databases and machine-local settings must never be committed
+*.kdbx
+*.kdbx.*
+*.keyx
+*.key
+vault/*
+!vault/.gitkeep
+config.json

@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- `status`, `list`, `run`, and `sudo` commands for AI agents through `ssh-bridge.cmd`.
+- Automatic detection of every `.kdbx` database in `vault\`.
+- Unlock window with vault selection and status, and one active vault at a time.
+- `<vault>:<host-name>` targets, mandatory when several databases exist.
+- Owner approval for `sudo`, per host and per session.
+- Time-limited sessions encrypted with Windows DPAPI, and `lock.cmd` to end them immediately.
+- Redaction of the current SSH password and Master Password in command output.
+- Local audit log.
+- Agent rules in `AGENT.md` and project documentation.
+
+### Security
+
+- A `sudo` approval is rejected if the session is locked or switched while the prompt is open.
+- Databases and local configuration are excluded from Git.
