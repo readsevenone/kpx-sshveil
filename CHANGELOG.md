@@ -8,8 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Animated architecture, command sequence, and `sudo` approval diagrams in the README (`docs/diagrams`). They stay still when the system is set to reduce motion.
-- New logo and banner at the top of the README, replacing the unlock window screenshot.
+- Indonesian README (`README.id.md`).
+- Animated architecture, command sequence, and `sudo` approval diagrams in both READMEs (`docs/diagrams`). They stay still when the system is set to reduce motion.
+- Step-by-step user guide with pictures for beginners, in English and Indonesian (`docs/user-guide.md`, `docs/user-guide.id.md`), and a rewritten quick start with an animated setup diagram.
+- New logo and banner at the top of both READMEs, replacing the unlock window screenshot.
 
 ### Fixed
 

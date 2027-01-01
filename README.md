@@ -4,12 +4,14 @@
 
 **SSH access for AI agents, powered by KeePassXC. Your passwords stay hidden.**
 
+**English** | [Bahasa Indonesia](README.id.md)
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-3ddc91?style=flat-square&labelColor=0b241c)](LICENSE)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-3ddc91?style=flat-square&labelColor=0b241c)
 ![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-3ddc91?style=flat-square&labelColor=0b241c)
 [![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-3ddc91?style=flat-square&labelColor=0b241c)](CHANGELOG.md)
 
-[Quick start](#quick-start) · [Usage](#usage) · [Security model](#security-model) · [FAQ](#faq) · [Changelog](CHANGELOG.md)
+[Quick start](#quick-start) · [User guide](docs/user-guide.md) · [Usage](#usage) · [Security model](#security-model) · [FAQ](#faq) · [Changelog](CHANGELOG.md)
 
 <img src="docs/images/hero.png" alt="Banner: the agent sends a command to ssh-bridge, which gets the password from KeePassXC, runs the command on the server over OpenSSH, and returns only the output" width="100%">
 
@@ -29,6 +31,58 @@ AI coding agents are good at operating servers, but handing them an SSH password
 - **Output redaction and a local audit log** of the commands that were run.
 - **Portable.** No installer, service, or extra runtime. Move the folder and it keeps working.
 
+## Requirements
+
+| Requirement | Notes |
+|---|---|
+| Windows with Windows PowerShell 5.1 | Linux and macOS are not supported yet |
+| [KeePassXC](https://keepassxc.org/) | Provides `keepassxc-cli.exe` |
+| OpenSSH client | Windows optional feature |
+| SSH servers with password login | SSH key authentication is not supported yet |
+
+## Quick start
+
+New to this? The [user guide](docs/user-guide.md) explains every step with pictures, a word list, and solutions to common problems.
+
+<img src="docs/diagrams/getting-started.svg" alt="Set up once: install KeePassXC, get kpx-sshveil, create a vault, add your server, connect your AI agent. Every time: unlock, ask your agent, lock" width="100%">
+
+### Set up once
+
+**1. Install KeePassXC.** Download the Windows installer from [keepassxc.org/download](https://keepassxc.org/download/) and run it.
+
+**2. Get kpx-sshveil.** Click **Code > Download ZIP** on this page and extract it to a permanent folder, such as `C:\Tools\kpx-sshveil`. Or use Git:
+
+```powershell
+git clone https://github.com/readsevenone/kpx-sshveil.git C:\Tools\kpx-sshveil
+```
+
+**3. Create a vault.** In KeePassXC, create a new database protected by a Master Password only. Save it in the `vault\` folder of kpx-sshveil, for example as `Homelab1.kdbx`.
+
+**4. Add your server.** Press **Ctrl+N**, fill in these fields, click **OK**, then press **Ctrl+S**. Add one entry per server.
+
+| Field | Example |
+|---|---|
+| Title | `web-server` |
+| Username | `admin` |
+| Password | *your SSH password* |
+| URL | `ssh://192.0.2.10:22` |
+
+Only entries with an SSH URL (or a plain `host:port`) are visible to agents. Entries with `http`, `https`, or no URL are ignored.
+
+**5. Connect your AI agent.** Add this line to the agent's `AGENTS.md` or `CLAUDE.md`, or paste it at the start of a chat. Use your own folder:
+
+```markdown
+- SSH access: use the tool in `C:\Tools\kpx-sshveil`. Read and follow `AGENT.md` in that folder first.
+```
+
+### Every time you use it
+
+**6. Unlock.** Double-click `unlock.cmd`, select the vault, and enter its Master Password.
+
+**7. Ask your agent.** For example: *"Check the uptime of web-server."* If a command needs `sudo`, a window asks for your approval first.
+
+**8. Lock.** Double-click `lock.cmd` when you finish. Otherwise access ends after 8 hours.
+
 ## How it works
 
 The agent only talks to `ssh-bridge.cmd`. The tool reads the password from the active vault, hands it to OpenSSH, and redacts known passwords before returning the output.
@@ -46,50 +100,6 @@ Every command passes the session and target checks. The first `sudo` on each hos
 <img src="docs/diagrams/sudo-approval.svg" alt="Workflow: session check, target check, sudo approval, second session check, then the SSH command. A failed check stops the command" width="100%">
 
 For the interactive versions, clone the project and open the `.html` files in `docs\diagrams` with a browser. Select **Live** to play the animation.
-
-## Requirements
-
-| Requirement | Notes |
-|---|---|
-| Windows with Windows PowerShell 5.1 | Linux and macOS are not supported yet |
-| [KeePassXC](https://keepassxc.org/) | Provides `keepassxc-cli.exe` |
-| OpenSSH client | Windows optional feature |
-| SSH servers with password login | SSH key authentication is not supported yet |
-
-## Quick start
-
-**1. Get the project**
-
-```powershell
-git clone https://github.com/readsevenone/kpx-sshveil.git
-```
-
-**2. Add a database**
-
-Save a KeePassXC database, protected by a Master Password only, in the `vault\` folder. Add one entry per server and press **Ctrl+S**:
-
-| Field | Example |
-|---|---|
-| Title | `web-server` |
-| Username | `admin` |
-| Password | *your SSH password* |
-| URL | `ssh://192.0.2.10:22` |
-
-Only entries with an SSH URL (or a plain `host:port`) are visible to agents. Entries with `http`, `https`, or no URL are ignored.
-
-**3. Unlock**
-
-Double-click `unlock.cmd`, select the vault, and enter its Master Password.
-
-**4. Tell your agent**
-
-Add this line to the agent's `AGENTS.md` or `CLAUDE.md`, with your own path:
-
-```markdown
-- SSH access: use the tool in `C:\path\to\kpx-sshveil`. Read and follow `AGENT.md` in that folder first.
-```
-
-Then ask for something like *"Check the uptime of web-server."*
 
 ## Usage
 
@@ -171,6 +181,7 @@ The session is encrypted with Windows DPAPI for the current Windows user.
 kpx-sshveil\
 ├── lib\                  PowerShell engine
 ├── vault\                Your .kdbx files (ignored by Git)
+├── docs\user-guide.md    Step-by-step guide with pictures
 ├── docs\images\          Documentation images
 ├── docs\diagrams\        Diagrams: SVG, interactive HTML, and JSON source
 ├── AGENT.md              Rules for AI agents

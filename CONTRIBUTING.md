@@ -14,7 +14,7 @@ Thank you for helping improve `kpx-sshveil`.
 2. Test with a throwaway database and test servers, never with real credentials.
 3. Keep the change focused on one topic.
 4. Add user-visible changes to `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
-5. Update `README.md` and `AGENT.md` if behavior changes.
+5. Update `README.md`, `README.id.md`, and `AGENT.md` if behavior changes.
 
 Engine files may be marked read-only on your computer. Clear the attribute before editing:
 
